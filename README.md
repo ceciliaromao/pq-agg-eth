@@ -62,6 +62,7 @@ benchmark), M3 (agregação por lote), M4 (composição recursiva) e M5
     src/bin/bench.rs            # harness de benchmark k=1 (M2)
     src/bin/bench_m3.rs         # harness de benchmark parametrizado por k (M3)
     src/bin/bench_m4.rs         # harness comparativo de composição recursiva (M4)
+    src/bin/bench_m4_verify.rs  # tempo de verificação da prova agregada (M4)
     src/bin/bench_m5.rs         # fixtures Groth16 de batching monolítico (M5)
     src/bin/bench_m5_agg.rs     # fixtures Groth16 de composição recursiva (M5)
     src/bin/bench_m5_merkle.rs  # fixtures Groth16 da variante com raiz de Merkle (M5)
@@ -249,6 +250,43 @@ cargo run --release -p verify-mldsa-host --bin bench_m4 -- 8
 | 32 | 1.944,74 s | 688,43 s | 1.314.959 B | 2.633,17 s |
 
 Dados em [`docs/results/m4_benchmark.csv`](docs/results/m4_benchmark.csv).
+
+### Verificação da prova agregada (Apple M4, 16 GB RAM, 29 e 30/11/2026)
+
+O `bench_m4` registra proving, tamanho e tempo total, mas não o tempo de
+verificação. O `bench_m4_verify` gera a prova agregada de cada n uma vez e a
+verifica 30 vezes (modo compressed, `client.verify`):
+
+```bash
+# cargo run --release -p verify-mldsa-host --bin bench_m4_verify -- <n> <reps>
+cargo run --release -p verify-mldsa-host --bin bench_m4_verify -- 8 30
+```
+
+| n | Repetições | Verificação (média ± desvio) | Tamanho da prova agregada |
+| --- | --- | --- | --- |
+| 2 | 30 | 27,68 ms ± 0,05 ms | 1.275.217 B |
+| 8 | 30 | 27,80 ms ± 0,18 ms | 1.283.161 B |
+| 16 | 30 | 27,74 ms ± 0,20 ms | 1.293.759 B |
+| 32 | 30 | 27,99 ms ± 0,37 ms | 1.314.959 B |
+
+Dados em [`docs/results/m4_verification.csv`](docs/results/m4_verification.csv).
+
+A verificação fica em torno de 27,7 ms e não cresce com n, na mesma faixa
+do caso monolítico do M3 (28,88 a 31,51 ms para k=1, 2 e 4). Os tamanhos
+coincidem com os do `m4_benchmark.csv`. Diferente do M2/M3, em que cada
+repetição verificava uma prova nova, aqui as 30 verificações incidem sobre
+a mesma prova por n, então o desvio padrão reflete o ruído da medição de
+verificação e não a variação entre provas.
+
+Para n=32, gerar as sub-provas e agregá-las no mesmo processo foi encerrado
+por falta de memória (SIGKILL) em duas tentativas, com o swap do sistema
+quase esgotado. O `bench_m4_verify` tem então um modo em dois processos
+(`<n> <reps> <dir> gerar` salva as sub-provas em disco e termina;
+`<n> <reps> <dir> agregar` as carrega, agrega e mede a verificação). A
+agregação em processo separado também foi encerrada uma vez com o swap
+cheio, e completou depois de liberar memória do sistema. As sub-provas do
+n=32 usadas nessa medição são as geradas pelo modo `gerar`; o tamanho da
+prova agregada coincide com o do `m4_benchmark.csv`.
 
 ### Achados
 

@@ -120,6 +120,24 @@ se todas as n sub-provas forem válidas.
 | 16 | 1.084,65 s | 382,74 s | 1.293.759 B | 1.467,39 s |
 | 32 | 1.944,74 s | 688,43 s | 1.314.959 B | 2.633,17 s |
 
+**Verificação da prova agregada (29 e 30/11/2026, 30 verificações por n):**
+
+| n | Verificação (média ± desvio) |
+| --- | --- |
+| 2 | 27,68 ms ± 0,05 ms |
+| 8 | 27,80 ms ± 0,18 ms |
+| 16 | 27,74 ms ± 0,20 ms |
+| 32 | 27,99 ms ± 0,37 ms |
+
+Cada n usa uma única prova agregada verificada 30 vezes, então o desvio
+reflete o ruído da medição e não a variação entre provas (no M2/M3 cada
+repetição verificava uma prova nova). Para n=32, gerar as sub-provas e
+agregá-las no mesmo processo foi encerrado por falta de memória; a medição
+usou um modo em dois processos (sub-provas salvas em disco, agregação em
+processo novo, depois de liberar memória do sistema). O tamanho da prova
+agregada coincide com o da execução original do M4. Dados em
+`docs/results/m4_verification.csv`.
+
 Achados principais:
 
 1. A composição recursiva completou n=32 sem falha de memória, o valor
@@ -138,7 +156,11 @@ Achados principais:
    19 a 23 s por sub-prova adicional), um comportamento bem mais
    previsível que o crescimento super-linear do proving monolítico do
    M3.
-4. Custo do trade-off: tempo total de parede. Para o mesmo n, a soma de
+4. O tempo de verificação da prova agregada fica em torno de 27,7 ms e
+   não cresce com n (n=2 a 32), na mesma faixa do M3 (28,88 a
+   31,51 ms para k=1, 2 e 4). Verificar n assinaturas agregadas custa
+   o mesmo que verificar uma.
+5. Custo do trade-off: tempo total de parede. Para o mesmo n, a soma de
    n provas independentes mais a agregação é maior que o batching
    monolítico equivalente, quando este não esbarra em seu limite de
    memória. Em compensação, as n sub-provas são independentes por
@@ -263,7 +285,7 @@ solução completa e pronta para produção.
   praticamente independentes do número de assinaturas agregadas. Essa é
   a propriedade central que justifica tecnicamente a proposta de
   agregação, replicada em três camadas diferentes: M2/M3 (tamanho da
-  prova STARK), M4 (tamanho da prova recursiva) e M5 (gas on-chain do
+  prova STARK), M4 (tamanho da prova recursiva e verificação local, ~27,7 ms) e M5 (gas on-chain do
   wrapping Groth16).
 - Posicionamento comparativo direto (Objetivo específico e): os números
   de gas do M5 (235 a 358 mil) ficam abaixo da faixa reportada por
