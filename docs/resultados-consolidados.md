@@ -54,8 +54,8 @@ distintos que não deveriam ser confundidos no desvio padrão reportado.
 | Tamanho da prova serializada | 1.273.934 bytes | 0 bytes (constante) |
 
 Achado: o desvio padrão do proving é alto (cerca de 21% da média)
-apesar do input fixo. As repetições 14 a 23 da sequência de 30 são
-visivelmente mais lentas (84 a 129 s) que o restante (64 a 68 s), um
+apesar do input fixo. As repetições 14 a 24 da sequência de 30 são
+visivelmente mais lentas (84 a 129 s) que o restante (64 a 79 s), um
 padrão consistente com throttling térmico numa sequência longa de
 proving em potência máxima, não com variação criptográfica, já que o
 input não mudou entre repetições. O tamanho da prova é perfeitamente
@@ -149,8 +149,8 @@ Achados principais:
    pequenas, não sobre o traço de execução bruto de n verificações
    simultâneas.
 2. Tamanho da prova final cresce muito pouco com n: 1.275.217 B em n=2
-   contra 1.314.959 B em n=32, cerca de 40 B por assinatura adicional
-   agregada.
+   contra 1.314.959 B em n=32, cerca de 1.325 B por assinatura adicional
+   agregada, correspondentes aos valores públicos de cada folha.
 3. Tempo da etapa de agregação cresce de forma aproximadamente linear
    com n (88,65 s em n=2 a 688,43 s em n=32, taxa marginal estável de
    19 a 23 s por sub-prova adicional), um comportamento bem mais

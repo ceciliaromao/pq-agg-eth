@@ -144,8 +144,8 @@ Resumo da execução de 26-27/08/2026 (N=30, par fixo):
 | Tamanho da prova | 1.273.934 bytes | 0 bytes (constante) |
 
 O desvio padrão do proving é alto (cerca de 21% da média) apesar do input
-fixo. As repetições 14 a 23 ficam visivelmente mais lentas (84 a 129s) que
-o resto (64 a 68s), um padrão consistente com throttling térmico numa
+fixo. As repetições 14 a 24 ficam visivelmente mais lentas (84 a 129s) que
+o resto (64 a 79s), um padrão consistente com throttling térmico numa
 sequência longa de proving em potência máxima, e não com variação
 criptográfica, já que o input não mudou entre repetições. O tamanho da
 prova ficou perfeitamente constante entre as 30 repetições, confirmando a
@@ -300,8 +300,8 @@ bruto de n verificações ML-DSA simultâneas. O teto de memória do M3 é uma
 limitação do batching monolítico, não da agregação em si.
 
 O tamanho da prova final cresce muito pouco com n (de 1.275.217 B em n=2
-para 1.314.959 B em n=32, cerca de 40 B por assinatura adicional
-agregada), reforçando a propriedade de tamanho quase constante já
+para 1.314.959 B em n=32, cerca de 1.325 B por assinatura adicional
+agregada, correspondentes aos valores públicos de cada folha), reforçando a propriedade de tamanho quase constante já
 observada no M2 e no M3. O tempo da etapa de agregação cresce de forma
 aproximadamente linear com n (de 88,65 s em n=2 a 688,43 s em n=32, uma
 taxa marginal estável de 19 a 23 s por sub-prova adicional), um
@@ -339,7 +339,7 @@ compressed, a única opção com verificador Solidity pronto no SP1.
   ```bash
   cd contracts
   forge install foundry-rs/forge-std --no-git
-  forge install succinctlabs/sp1-contracts --no-git
+  forge install succinctlabs/sp1-contracts@v6.1.0 --no-git
   ```
 
 ### Como rodar
